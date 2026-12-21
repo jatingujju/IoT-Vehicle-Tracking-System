@@ -1,0 +1,49 @@
+VEHICLE TRACKING & THEFT PREVENTION | Laptop simulation
+Project 2 • Jatin Sunil Gujarathi
+
+FASTEST DEMO
+Extract all files. Double-click dashboard.html in Chrome or Edge.
+1. Capture the parked, armed vehicle. The marker starts at the base.
+2. Press Simulate theft. The virtual vehicle moves while locked. The banner
+   should immediately show movement while locked.
+3. After about 19 simulated seconds the distance from base exceeds 200 m.
+   Capture both warnings before the car stops at the end of the route.
+4. Press Stop, Unlock, then Return to base. The boundary warning clears on
+   re-entry. The event log retains the earlier warning.
+5. Export route CSV before resetting. Filters affect the export. Use Reset trip
+   for a fresh demonstration. Refreshing offline mode clears session data.
+6. For normal movement, choose Unlock and Start drive. The boundary alert
+   still applies. Lock changes are blocked while moving.
+
+LOCAL MQTT DEPLOYMENT
+Keep Docker Desktop running in Linux container mode. Double-click Start-MQTT.bat.
+The first launch can require internet to fetch the images. There is no need
+to stop SmartFarm. This lab uses its own Compose project and port 1882.
+Open http://127.0.0.1:1882/vehicle and look for Local MQTT simulation.
+Node-RED editor at http://127.0.0.1:1882/ and latest data at
+http://127.0.0.1:1882/position. Use Stop-MQTT.bat to shut down this lab.
+For troubleshooting run docker compose logs --tail 40 in this folder.
+The Docker dashboard and the double-click dashboard use separate sessions.
+For optional longer storage run python record.py in this folder with the
+Docker demo running. Ctrl+C ends capture. The script stores sampled positions
+in route.sqlite3 and may miss rapid commands. Reset does not erase the archive.
+
+ESP32 DEMONSTRATION
+Open https://wokwi.com/projects/new/esp32 and paste Wokwi/sketch.ino and
+Wokwi/diagram.json into the corresponding tabs. No external libraries.
+Click Play. The blue LED represents an armed lock. In Serial Monitor send
+uppercase T and press Enter. A simulated tow activates the red LED. At 15 m
+per second the straight test route crosses 200 m after 14 ticks. Type S to
+stop, U to unlock or R to reset. For normal travel send R then U then D.
+The sketch generates synthetic positions. It runs independently of Node-RED.
+The LEDs represent the simulated outputs. Do not connect to a real vehicle.
+
+WHAT TO SUBMIT IF LAPTOP SIMULATIONS ARE ACCEPTED
+Keep the code, report, test notes, screenshots and an exported route CSV.
+The attached brief is the text supplied by the project generator.
+Use the original Word document for any interview questions omitted there.
+
+Evidence already includes dashboard captures and a separate MQTT replay.
+For the final ESP32 check, save a screenshot with the circuit and serial
+output after T crosses 200 m and S stops it as Evidence/06-Wokwi-Theft.png.
+See Optional-services.txt for optional external storage and email setup.

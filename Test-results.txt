@@ -1,0 +1,16 @@
+PASS Standalone lock, unlock, drive, stop, moving lock interlock and theft detection
+PASS zone exit, filtered CSV, 485m outbound and return, reentry, mobile width
+PASS MQTT lock, unlock, drive, stop, moving lock interlock and theft detection
+PASS MQTT geofence exit
+PASS simulated ESP32 command logic in host C++ with Arduino functions stubbed.
+PASS local SQLite insertion and duplicate timestamp check in memory.
+Browser tests used Chromium and Node-RED 4.1.11 with a local Aedes MQTT broker.
+Only the broker hostname and dashboard path were mapped to the test environment.
+Not run here: Docker Desktop with Mosquitto, Windows batch scripts, actual Wokwi
+compilation, physical GPS, vehicle hardware or remote messaging.
+
+Additional MQTT replay in Evidence/Test-route.csv
+Both alerts at 285 m trip and 204.0 m from base. Stopped at 315 m.
+Returned to base after 630 m with neither alert active.
+User-final.webp shows a different run with 480 m travelled.
+Sketch-host-test.jsonl is desktop logic output, not a Wokwi capture.

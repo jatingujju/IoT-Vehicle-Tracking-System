@@ -1,0 +1,26 @@
+Optional extensions for the local Node-RED MQTT demo
+
+No accounts are required for the core simulation. Start the dashboard first.
+Use a Command Prompt in the extracted folder. The following command prints
+new simulated alert transitions locally, with no external delivery.
+
+python integrations.py
+
+InfluxDB v2
+Supply INFLUX_URL (server root), INFLUX_ORG, INFLUX_BUCKET and INFLUX_TOKEN
+as environment variables on your own computer. Use a dedicated simulation bucket
+and a scoped write token. Then run python integrations.py --influx
+The vehicle measurement stores synthetic latitude, longitude, speed, cumulative
+distance and lock state. This uses millisecond timestamps and only new samples.
+https://docs.influxdata.com/influxdb/v2/write-data/developer-tools/api/
+
+Email
+Use your own test mailbox. Supply SMTP_USER (email), SMTP_HOST, SMTP_PASSWORD
+and ALERT_TO locally. The service must support SMTP over TLS on port 465.
+Run python integrations.py --email to send on new movement and boundary events.
+Restarting during an active alarm can repeat the current notification.
+https://docs.python.org/3/library/smtplib.html
+
+Either external option requires typing SEND at the prompt. Stop with Ctrl+C.
+Never put credentials in this folder or submit them. On connection errors the
+adapter exits. External delivery requires configuration and was not tested live.

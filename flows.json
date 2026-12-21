@@ -1,0 +1,283 @@
+[
+  {
+    "id": "vehicleLab",
+    "type": "tab",
+    "label": "Vehicle tracking"
+  },
+  {
+    "id": "fb028fa79463ab12",
+    "type": "mqtt-broker",
+    "name": "Local Mosquitto",
+    "broker": "broker",
+    "port": "1883",
+    "autoConnect": true,
+    "usetls": false,
+    "protocolVersion": "4",
+    "cleansession": true,
+    "keepalive": "60"
+  },
+  {
+    "id": "httpvehicle",
+    "type": "http in",
+    "z": "vehicleLab",
+    "x": 120,
+    "y": 70,
+    "wires": [
+      [
+        "page"
+      ]
+    ],
+    "url": "/vehicle",
+    "method": "get",
+    "upload": false
+  },
+  {
+    "id": "httpcontrol",
+    "type": "http in",
+    "z": "vehicleLab",
+    "x": 120,
+    "y": 150,
+    "wires": [
+      [
+        "validate"
+      ]
+    ],
+    "url": "/command",
+    "method": "post",
+    "upload": false
+  },
+  {
+    "id": "httpreading",
+    "type": "http in",
+    "z": "vehicleLab",
+    "x": 120,
+    "y": 230,
+    "wires": [
+      [
+        "latest"
+      ]
+    ],
+    "url": "/position",
+    "method": "get",
+    "upload": false
+  },
+  {
+    "id": "page",
+    "type": "file in",
+    "z": "vehicleLab",
+    "x": 370,
+    "y": 70,
+    "wires": [
+      [
+        "html"
+      ]
+    ],
+    "filename": "/data/dashboard.html",
+    "filenameType": "str",
+    "format": "utf8",
+    "chunk": false,
+    "sendError": false
+  },
+  {
+    "id": "html",
+    "type": "http response",
+    "z": "vehicleLab",
+    "x": 690,
+    "y": 70,
+    "wires": [],
+    "headers": {
+      "content-type": "text/html; charset=utf-8"
+    }
+  },
+  {
+    "id": "reply",
+    "type": "http response",
+    "z": "vehicleLab",
+    "x": 700,
+    "y": 210,
+    "wires": []
+  },
+  {
+    "id": "latest",
+    "type": "function",
+    "z": "vehicleLab",
+    "x": 380,
+    "y": 230,
+    "wires": [
+      [
+        "reply"
+      ]
+    ],
+    "func": "msg.payload=flow.get('last')||{};return msg;",
+    "name": "latest",
+    "outputs": 1
+  },
+  {
+    "id": "validate",
+    "type": "function",
+    "z": "vehicleLab",
+    "x": 375,
+    "y": 150,
+    "wires": [
+      [
+        "reply"
+      ],
+      [
+        "command"
+      ]
+    ],
+    "func": "const c=msg.payload?.cmd;\nif(!['LOCK','UNLOCK','DRIVE','RETURN','STOP','TOW','RESET'].includes(c)){\n msg.statusCode=400;msg.payload={error:'Unknown command'};return [msg,null];\n}\nmsg.payload={accepted:true};return [msg,{payload:c}];",
+    "name": "validate",
+    "outputs": 2
+  },
+  {
+    "id": "command",
+    "type": "mqtt out",
+    "z": "vehicleLab",
+    "x": 750,
+    "y": 125,
+    "wires": [],
+    "topic": "vehicle/control",
+    "qos": "0",
+    "retain": "false",
+    "broker": "fb028fa79463ab12"
+  },
+  {
+    "id": "incontrol",
+    "type": "mqtt in",
+    "z": "vehicleLab",
+    "x": 140,
+    "y": 335,
+    "wires": [
+      [
+        "virtual"
+      ]
+    ],
+    "topic": "vehicle/control",
+    "qos": "0",
+    "datatype": "utf8",
+    "broker": "fb028fa79463ab12"
+  },
+  {
+    "id": "dataOut",
+    "type": "mqtt out",
+    "z": "vehicleLab",
+    "x": 750,
+    "y": 340,
+    "wires": [],
+    "topic": "vehicle/data",
+    "qos": "0",
+    "retain": "false",
+    "broker": "fb028fa79463ab12"
+  },
+  {
+    "id": "indata",
+    "type": "mqtt in",
+    "z": "vehicleLab",
+    "x": 140,
+    "y": 490,
+    "wires": [
+      [
+        "cache"
+      ]
+    ],
+    "topic": "vehicle/data",
+    "qos": "0",
+    "datatype": "utf8",
+    "broker": "fb028fa79463ab12"
+  },
+  {
+    "id": "stateOut",
+    "type": "mqtt out",
+    "z": "vehicleLab",
+    "x": 750,
+    "y": 400,
+    "wires": [],
+    "topic": "vehicle/status",
+    "qos": "0",
+    "retain": "false",
+    "broker": "fb028fa79463ab12"
+  },
+  {
+    "id": "instatus",
+    "type": "mqtt in",
+    "z": "vehicleLab",
+    "x": 140,
+    "y": 570,
+    "wires": [
+      [
+        "monitor"
+      ]
+    ],
+    "topic": "vehicle/status",
+    "qos": "0",
+    "datatype": "utf8",
+    "broker": "fb028fa79463ab12"
+  },
+  {
+    "id": "timer",
+    "type": "inject",
+    "z": "vehicleLab",
+    "x": 120,
+    "y": 405,
+    "wires": [
+      [
+        "virtual"
+      ]
+    ],
+    "repeat": "1",
+    "once": true,
+    "onceDelay": "2",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "payload": "",
+    "payloadType": "str"
+  },
+  {
+    "id": "virtual",
+    "type": "function",
+    "z": "vehicleLab",
+    "x": 420,
+    "y": 360,
+    "wires": [
+      [
+        "dataOut"
+      ],
+      [
+        "stateOut"
+      ]
+    ],
+    "func": "// Synthetic GPS positions along a measured route, in metres east and north.\nfunction step(s,cmd,now) {\n const path=[[0,0],[0,60],[90,60],[90,120],[230,120],[230,55],[300,55]];\n const rad=Math.PI/180,R=6371000;\n function gps(d){\n   let [x,y]=path[0];\n   for(const [a,b] of path.slice(1)){\n     const len=Math.hypot(a-x,b-y),f=Math.min(1,d/len);\n     x+=(a-x)*f;y+=(b-y)*f;d-=len;\n     if(d<=0)break;\n   }\n   return {x,y,lat:12.9716+y/R/rad,lon:77.5946+x/R/rad/Math.cos(12.9716*rad)}\n }\n function distance(a,b){\n   const h=Math.sin((a.lat-b.lat)*rad/2)**2+Math.cos(a.lat*rad)*Math.cos(b.lat*rad)*Math.sin((a.lon-b.lon)*rad/2)**2;\n   return 2*R*Math.asin(Math.min(1,Math.sqrt(h)))\n }\n if(!s||cmd==='RESET')s={locked:true,d:0,dir:0,total:0,secs:0,idle:0,events:[],trail:[],outside:false,towing:false};\n const log=(message,alert=false)=>{s.events.unshift({at:now,message,alert});s.events.length=Math.min(s.events.length,24)};\n if(!s.events.length)log('Parked at base \u00b7 lock armed');\n if(cmd==='LOCK'||cmd==='UNLOCK'){\n   if(s.dir)log('Stop the simulation before changing the lock.');\n   else {s.locked=cmd==='LOCK';log(s.locked?'Lock armed':'Lock released')}\n }\n if(cmd==='STOP'){s.dir=0;log('Movement stopped')}\n if(cmd==='DRIVE'||cmd==='TOW'||cmd==='RETURN'){\n   if(cmd==='TOW'&&!s.locked)log('Arm the lock before the theft test.');\n   else if(cmd!=='TOW'&&s.locked)log('Drive blocked by lock',true);\n   else if(cmd==='RETURN'&&s.d===0)log('Already at base');\n   else if(cmd!=='RETURN'&&s.d===485)log('End of route. Return to base or reset.');\n   else {s.dir=cmd==='RETURN'?-1:1;log(cmd==='TOW'?'Tow simulation started':cmd==='RETURN'?'Returning to base':'Drive started')}\n }\n // One simulated second per timer tick. Commands never advance the trip clock.\n if(cmd==='TICK'){\n   const prev=s.d;\n   s.d=Math.min(485,Math.max(0,s.d+s.dir*15));\n   s.total+=Math.abs(s.d-prev);\n   s.secs++;\n   if(s.d===prev)s.idle++;\n   if(s.dir&&(s.d===485||s.d===0)){s.dir=0;log(s.d?'Stopped at route end':'Arrived at base')}\n }\n Object.assign(s,gps(s.d));\n s.speed=s.dir?54:0;\n s.radius=distance(gps(0),s);\n const out=s.radius>200,alarm=s.locked&&s.speed>5;\n if(alarm&&!s.towing)log('Movement detected while locked',true);\n if(out!==s.outside)log(out?'Vehicle exited the 200 m zone':'Vehicle returned inside the zone',out);\n s.outside=out;s.towing=alarm;s.ts=now;\n s.alert=[alarm?'Movement while locked':'',out?'Outside the 200 m zone':''].filter(Boolean).join(' \u00b7 ');\n s.trail.push({at:now,lat:s.lat,lon:s.lon,speed:s.speed,locked:s.locked,metres:s.total,radius:s.radius,alert:s.alert});\n if(s.trail.length>600)s.trail.shift();\n return s\n}\n\nconst cmd=msg.topic==='vehicle/control'?msg.payload:'TICK';\nconst s=step(context.get('vehicle'),cmd,Date.now());\ncontext.set('vehicle',s);\nconst {trail,...data}=s;\ndata.reset=cmd==='RESET';\nreturn [{payload:JSON.stringify(data)},{payload:JSON.stringify({locked:s.locked,alert:s.alert,ts:s.ts})}];",
+    "name": "virtual",
+    "outputs": 2
+  },
+  {
+    "id": "cache",
+    "type": "function",
+    "z": "vehicleLab",
+    "x": 420,
+    "y": 490,
+    "wires": [
+      [
+        "monitor"
+      ]
+    ],
+    "func": "const s=JSON.parse(msg.payload);\nconst trail=s.reset?[]:(flow.get('last')?.trail||[]);\ntrail.push({at:s.ts,lat:s.lat,lon:s.lon,speed:s.speed,locked:s.locked,metres:s.total,radius:s.radius,alert:s.alert});\ns.trail=trail.slice(-600);\nflow.set('last',s);return msg;",
+    "name": "cache",
+    "outputs": 1
+  },
+  {
+    "id": "monitor",
+    "type": "debug",
+    "z": "vehicleLab",
+    "x": 750,
+    "y": 535,
+    "wires": [],
+    "active": false,
+    "tosidebar": true,
+    "complete": "payload"
+  }
+]

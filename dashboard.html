@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Waymark | Vehicle tracking lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#172e43;background:#f2f5f7;font:15px/1.42 system-ui,Arial,sans-serif}
+main{max-width:1200px;margin:auto;padding:22px 28px}
+header,.row,nav{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+header{padding-bottom:17px;border-bottom:1px solid #dae2e6}strong{font-size:22px;letter-spacing:-1px}
+small,label{color:#587083;font-size:13px}h1{font-size:30px;letter-spacing:-1px;margin:18px 0 0}h2{font-size:17px;margin:0}p{margin:6px 0}
+button,select,input{padding:10px 13px;border:1px solid #ccd8dd;background:white;color:#193c53;border-radius:9px;font:600 14px system-ui;cursor:pointer}
+button:hover{background:#e5f4f1}button:disabled{opacity:.52;cursor:default}button.primary{background:#116957;color:white;border-color:transparent}
+button.warn{background:#ffebdf;color:#963407;border-color:#f9caae}
+.badge{border-radius:20px;padding:7px 14px;background:#daf3e8;color:#116650;font-weight:600;font-size:13px}
+#banner{margin:17px 0 0;background:#e3f3ed;color:#146553;padding:12px 16px;border-radius:11px;font-weight:600}
+#banner.danger,.danger{background:#ffe5dc;color:#962f14}
+section{display:grid;gap:16px;grid-template-columns:1.8fr 1fr;margin:16px 0}
+article{background:white;border-radius:16px;min-width:0;padding:18px;border:1px solid #dce4e9}
+.stats{grid-template-columns:repeat(4,1fr)}output{font-size:28px;font-weight:650;display:block;letter-spacing:-1px}
+#map{display:block;width:100%;border-radius:12px;margin:14px 0;background:#e8eeec}
+#coord{font:14px monospace}#lock{font-size:24px;letter-spacing:-.5px}
+nav{margin:13px 0;display:grid;grid-template-columns:1fr 1fr}nav button{padding:11px 5px}
+#events{max-height:149px;overflow:auto;margin-top:6px;font-size:13px}#events div{padding:8px 4px;border-top:1px solid #e5ecef}
+#events time{display:inline-block;margin-right:10px;color:#587083}
+.scroll{overflow:auto;max-height:270px;margin-top:12px}table{border-collapse:collapse;width:100%;font-size:13px;white-space:nowrap;text-align:left;font-variant-numeric:tabular-nums}
+th,td{padding:9px;border-bottom:1px solid #e3e9ed}th{position:sticky;top:0;background:#f2f6f8}
+#filters{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}input,select{display:block;padding:6px;font-weight:400;max-width:100%}
+footer{margin:17px auto;color:#526679;font-size:13px}
+@media(max-width:830px){section{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}main{padding:12px}article{padding:12px}h1{font-size:25px}output{font-size:23px}}
+</style>
+<main>
+<header><strong><span style="color:#0e8f77">◈</span> Waymark</strong><span class="badge" id="source">Connecting…</span><button id="download">Export route CSV ↓</button></header>
+<div class="row"><div><h1>Vehicle tracking & theft prevention</h1><small>Vehicle 01 &nbsp; / &nbsp; Synthetic GPS &nbsp; / &nbsp; Bengaluru test route</small></div><small id="time"></small></div>
+<div role="status" id="banner">Waiting for a reading…</div>
+<section class="stats">
+<article><small>Current speed</small><output id="speed"></output><small>Simulated GPS</small></article>
+<article><small>Distance from base</small><output id="radius"></output><small>200 m geofence</small></article>
+<article><small>Trip distance</small><output id="trip"></output><small id="avg"></small></article>
+<article><small>Idle time</small><output id="idle"></output><small id="elapsed"></small></article>
+</section>
+<section>
+<article><div class="row"><h2>Route map</h2><span id="coord"></span></div>
+<svg id="map" viewBox="0 0 600 305" role="img" aria-label="Simulated route around a 200 metre circular zone">
+<defs><pattern id="grid" width="90" height="60" patternUnits="userSpaceOnUse" x="217" y="10"><rect width="90" height="60" fill="#fcfdfb"/><rect x="4" y="4" width="82" height="52" rx="6" fill="#e6ebea"/></pattern></defs>
+<rect width="600" height="305" fill="url(#grid)"/>
+<path fill="#d4e7d8" d="M402 17H558V64H402zM42 195H120V296H42zM312 196H392V246H312z"/>
+<path fill="none" stroke="#c2dfec" stroke-width="25" d="M534 -30Q475 52 540 123T530 344"/>
+<circle cx="217" cy="190" r="200" stroke="#1a927c" stroke-width="1.7" stroke-dasharray="6 5" fill="#60d8bc" fill-opacity=".13"/>
+<g font-family="Arial" fill="#4e6f73" font-size="13"><text x="98" y="54">200 m zone</text><text x="567" y="31">N ↑</text><text x="446" y="276">100 m</text><path d="M446 281v5h100v-5" stroke="#507782" fill="none"/><text x="197" y="222">Base</text><text x="482" y="164">Route end</text></g>
+<path d="M217 190V130H307V70H447V135H517" stroke="white" stroke-width="12" stroke-linejoin="round" fill="none"/>
+<path d="M217 190V130H307V70H447V135H517" stroke="#859ca7" stroke-width="3" stroke-dasharray="5 4" fill="none"/>
+<path id="track" d="M217 190V130H307V70H447V135H517" fill="none" stroke="#2358cb" stroke-width="5" stroke-linejoin="round"/>
+<circle cx="217" cy="190" r="6" fill="#143e64"/><circle cx="517" cy="135" r="5" fill="#82919f"/>
+<g id="car" fill="#265dd2"><circle r="22" opacity=".18"/><circle r="11" stroke="white" stroke-width="3"/><circle r="3" fill="white"/></g></svg>
+<div class="row"><small>● Vehicle　 · · · Planned route　 ◯ Geofence</small><small>Local schematic · north up</small></div></article>
+<article><div class="row"><h2>Simulated lock</h2><b id="lock"></b></div>
+<small>Stop before changing the lock state.</small>
+<nav id="controls">
+<button data-c="LOCK">Lock</button><button data-c="UNLOCK">Unlock</button>
+<button class="primary" data-c="DRIVE">Start drive</button><button data-c="STOP">Stop</button>
+<button class="warn" data-c="TOW">Simulate theft</button><button data-c="RETURN">Return to base</button>
+</nav>
+<small id="tip"></small><div class="row" style="margin-top:16px"><h2>Event log</h2><button id="reset" style="padding:5px 9px">Reset trip</button></div><div id="events"></div></article>
+</section>
+<article><div class="row"><h2>Route history</h2><small id="count"></small></div>
+<div id="filters">
+<label>From (local)<input type="datetime-local" id="since" step="1"></label>
+<label>Until (local)<input type="datetime-local" id="until" step="1"></label>
+<label>Speed<select id="velocity"><option>All</option><option>Moving</option><option>Stopped</option></select></label>
+<label>Geofence<select id="zone"><option>Everywhere</option><option>Outside</option><option>Inside</option></select></label>
+<label>Min. trip distance (m)<input id="min" type="number" min="0" value="0" style="width:129px"></label>
+</div>
+<div class="scroll"><table><thead><tr><th>Local time</th><th>Latitude</th><th>Longitude</th><th>km/h</th><th>Trip (m)</th><th>From base (m)</th><th>Lock</th><th>Alert</th></tr></thead><tbody id="history"></tbody></table></div></article>
+<footer>Training simulation only. No vehicle, live location or external messaging connected. Export before resetting the trip.</footer></main>
+<script>
+// Synthetic GPS positions along a measured route, in metres east and north.
+function step(s,cmd,now) {
+ const path=[[0,0],[0,60],[90,60],[90,120],[230,120],[230,55],[300,55]];
+ const rad=Math.PI/180,R=6371000;
+ function gps(d){
+   let [x,y]=path[0];
+   for(const [a,b] of path.slice(1)){
+     const len=Math.hypot(a-x,b-y),f=Math.min(1,d/len);
+     x+=(a-x)*f;y+=(b-y)*f;d-=len;
+     if(d<=0)break;
+   }
+   return {x,y,lat:12.9716+y/R/rad,lon:77.5946+x/R/rad/Math.cos(12.9716*rad)}
+ }
+ function distance(a,b){
+   const h=Math.sin((a.lat-b.lat)*rad/2)**2+Math.cos(a.lat*rad)*Math.cos(b.lat*rad)*Math.sin((a.lon-b.lon)*rad/2)**2;
+   return 2*R*Math.asin(Math.min(1,Math.sqrt(h)))
+ }
+ if(!s||cmd==='RESET')s={locked:true,d:0,dir:0,total:0,secs:0,idle:0,events:[],trail:[],outside:false,towing:false};
+ const log=(message,alert=false)=>{s.events.unshift({at:now,message,alert});s.events.length=Math.min(s.events.length,24)};
+ if(!s.events.length)log('Parked at base · lock armed');
+ if(cmd==='LOCK'||cmd==='UNLOCK'){
+   if(s.dir)log('Stop the simulation before changing the lock.');
+   else {s.locked=cmd==='LOCK';log(s.locked?'Lock armed':'Lock released')}
+ }
+ if(cmd==='STOP'){s.dir=0;log('Movement stopped')}
+ if(cmd==='DRIVE'||cmd==='TOW'||cmd==='RETURN'){
+   if(cmd==='TOW'&&!s.locked)log('Arm the lock before the theft test.');
+   else if(cmd!=='TOW'&&s.locked)log('Drive blocked by lock',true);
+   else if(cmd==='RETURN'&&s.d===0)log('Already at base');
+   else if(cmd!=='RETURN'&&s.d===485)log('End of route. Return to base or reset.');
+   else {s.dir=cmd==='RETURN'?-1:1;log(cmd==='TOW'?'Tow simulation started':cmd==='RETURN'?'Returning to base':'Drive started')}
+ }
+ // One simulated second per timer tick. Commands never advance the trip clock.
+ if(cmd==='TICK'){
+   const prev=s.d;
+   s.d=Math.min(485,Math.max(0,s.d+s.dir*15));
+   s.total+=Math.abs(s.d-prev);
+   s.secs++;
+   if(s.d===prev)s.idle++;
+   if(s.dir&&(s.d===485||s.d===0)){s.dir=0;log(s.d?'Stopped at route end':'Arrived at base')}
+ }
+ Object.assign(s,gps(s.d));
+ s.speed=s.dir?54:0;
+ s.radius=distance(gps(0),s);
+ const out=s.radius>200,alarm=s.locked&&s.speed>5;
+ if(alarm&&!s.towing)log('Movement detected while locked',true);
+ if(out!==s.outside)log(out?'Vehicle exited the 200 m zone':'Vehicle returned inside the zone',out);
+ s.outside=out;s.towing=alarm;s.ts=now;
+ s.alert=[alarm?'Movement while locked':'',out?'Outside the 200 m zone':''].filter(Boolean).join(' · ');
+ s.trail.push({at:now,lat:s.lat,lon:s.lon,speed:s.speed,locked:s.locked,metres:s.total,radius:s.radius,alert:s.alert});
+ if(s.trail.length>600)s.trail.shift();
+ return s
+}
+
+const $=k=>document.getElementById(k),online=location.pathname==='/vehicle',clock=t=>new Date(t).toTimeString().slice(0,8);
+let state=null,live=false,waiting=false,filtered=[];
+function table(){
+ if(!state)return;
+ const start=Date.parse($('since').value),end=Date.parse($('until').value),v=$('velocity').value,z=$('zone').value;
+ filtered=state.trail.filter(r=>!(r.at<start||r.at>end+999)&&r.metres>=Number($('min').value)&&(v==='All'||(v==='Moving')===(r.speed>0))&&(z==='Everywhere'||(z==='Outside')===(r.radius>200)));
+ $('count').textContent=filtered.length+' matching records · last 600 retained';
+ $('history').innerHTML=filtered.slice().reverse().map(r=>'<tr>'+[new Date(r.at).toLocaleString(),r.lat.toFixed(6),r.lon.toFixed(6),r.speed,r.metres,r.radius.toFixed(1),r.locked?'Armed':'Open',r.alert||'—'].map(t=>'<td>'+escapeText(t)+'</td>').join('')+'</tr>').join('');
+}
+function escapeText(s){const a=document.createElement('span');a.textContent=s;return a.innerHTML}
+function show(s){
+ state=s;live=true;
+ $('source').textContent=online?'● Local MQTT simulation':'● Offline simulation';
+ $('time').textContent='Last sample · '+clock(s.ts);
+ $('banner').className=s.alert?'danger':'';
+ $('banner').textContent=s.alert?'Alert · '+s.alert:'Inside the 200 m zone · '+(s.speed?'Moving':'Stationary');
+ $('speed').textContent=s.speed+' km/h';$('radius').textContent=s.radius.toFixed(1)+' m';
+ $('trip').textContent=s.total+' m';$('avg').textContent='Average '+(s.secs?3.6*s.total/s.secs:0).toFixed(1)+' km/h';
+ $('idle').textContent=s.idle+' s';$('elapsed').textContent='Elapsed '+s.secs+' s';
+ $('lock').textContent=s.locked?'Armed':'Open';
+ $('track').setAttribute('stroke-dasharray',s.d+' 1000');
+ $('car').setAttribute('transform','translate('+(217+s.x)+' '+(190-s.y)+')');
+ $('car').setAttribute('fill',s.alert?'#ce471c':'#265dd2');
+ $('events').innerHTML=s.events.map(e=>'<div class="'+(e.alert?'danger':'')+'"><time>'+clock(e.at)+'</time>'+escapeText(e.message)+'</div>').join('');
+ $('tip').textContent=s.dir?'Select Stop to end movement.':s.d===485?'Unlock and select Return to base.':s.locked?'Try Simulate theft, or unlock for a normal drive.':'Select Start drive for normal movement.';
+ document.querySelectorAll('[data-c]').forEach(b=>{const c=b.dataset.c;b.disabled=c==='STOP'?!s.dir:!!s.dir||({LOCK:s.locked,UNLOCK:!s.locked,DRIVE:s.locked||s.d===485,TOW:!s.locked||s.d===485,RETURN:s.locked||!s.d})[c]});
+ table()
+}
+function offline(msg){live=false;$('source').textContent='Connection unavailable';$('banner').className='danger';$('banner').textContent=msg+' · Previous values may be stale.';document.querySelectorAll('[data-c]').forEach(b=>b.disabled=true)}
+async function send(cmd){
+ if(!online){show(step(state,cmd,Date.now()));return}
+ if(!live)return;
+ try{const r=await fetch('/command',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({cmd})});if(!r.ok)throw Error()}
+ catch{offline('Command failed')}
+}
+async function poll(){
+ if(waiting)return;waiting=true;
+ try{const s=await (await fetch('/position',{cache:'no-store',signal:AbortSignal.timeout(3500)})).json();
+ if(!s.ts||Date.now()-s.ts>6500)throw Error();
+ if(!live||s.ts!==state?.ts)show(s)
+ }catch{offline('Waiting for MQTT telemetry')}finally{waiting=false}
+}
+$('controls').onclick=e=>{if(e.target.dataset.c)send(e.target.dataset.c)};
+$('reset').onclick=()=>{if(confirm('Clear route and event history for this demo?'))send('RESET')};
+$('filters').oninput=table;
+$('download').onclick=()=>{
+ const data=['utc,latitude,longitude,speed_kmh,trip_m,radial_m,locked,alert',...filtered.map(r=>[new Date(r.at).toISOString(),r.lat.toFixed(6),r.lon.toFixed(6),r.speed,r.metres,r.radius.toFixed(1),r.locked,r.alert].join(','))];
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data.join('\r\n')],{type:'text/csv'}));a.download='vehicle-route.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+};
+if(online){poll();setInterval(poll,500)}else{send('RESET');setInterval(()=>send('TICK'),1000)}
+</script></html>

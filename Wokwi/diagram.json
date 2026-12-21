@@ -1,0 +1,15 @@
+{
+ "version":1,"editor":"wokwi","author":"Vehicle tracking lab",
+ "parts":[
+ {"type":"wokwi-esp32-devkit-v1","id":"esp","left":0,"top":0,"attrs":{}},
+ {"type":"wokwi-led","id":"lock","left":-205,"top":0,"attrs":{"color":"blue","label":"LOCK"}},
+ {"type":"wokwi-led","id":"alarm","left":-205,"top":125,"attrs":{"color":"red","label":"ALERT"}},
+ {"type":"wokwi-resistor","id":"r1","left":-130,"top":35,"attrs":{"value":"330"}},
+ {"type":"wokwi-resistor","id":"r2","left":-130,"top":160,"attrs":{"value":"330"}}
+ ],
+ "connections":[
+ ["esp:D25","r1:2","blue",[]],["r1:1","lock:A","blue",[]],["lock:C","esp:GND.1","black",[]],
+ ["esp:D26","r2:2","red",[]],["r2:1","alarm:A","red",[]],["alarm:C","esp:GND.1","black",[]],
+ ["esp:TX0","$serialMonitor:RX","",[]],["esp:RX0","$serialMonitor:TX","",[]]
+ ],"serialMonitor":{"display":"always","newline":"lf"}
+}
